@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Build | مستشار التجميعات الذكي</title>
+    <style>
+        /* تصميم مخصص لعشاق الجيمنج - ألوان داكنة مع إضاءة RGB */
+        :root {
+            --bg-color: #0f0f12;
+            --card-bg: #1a1a24;
+            --primary-color: #00ff66;
+            --accent-color: #00e1ff;
+            --text-color: #ffffff;
+            --text-muted: #a0a0b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 60px;
+        }
+
+        /* شريط التنقل العلوي */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #252533;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 5px 10px;
+        }
+
+        nav button:hover, nav button.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        /* حاوي الصفحات */
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none; /* إخفاء الصفحات افتراضياً */
+        }
+
+        .page.active {
+            display: block; /* إظهار الصفحة النشطة فقط */
+        }
+
+        h1, h2 {
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* تصميم قسم اختيار الألعاب */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border: 2px solid #252533;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .game-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        .game-card.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(0, 255, 102, 0.05);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+        }
+
+        .game-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* تصميم قسم الميزانية */
+        .budget-section {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #252533;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 10px;
+            accent-color: var(--primary-color);
+        }
+
+        .budget-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* الأزرار */
+        .btn {
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #00cc52;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+        }
+
+        /* تصميم كرت النتيجة (التجميعة المقترحة) */
+        .result-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .component-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #252533;
+        }
+
+        .component-item:last-child {
+            border-bottom: none;
+        }
+
+        .comp-name {
+            color: var(--text-muted);
+        }
+
+        .comp-spec {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .performance-tag {
+            background-color: rgba(0, 225, 255, 0.1);
+            color: var(--accent-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط التنقل العلوي -->
+    <header>
+        <div class="logo">Alpha Build ⚡</div>
+        <nav>
+            <button onclick="switchPage('home')" id="nav-home" class="active">الرئيسية</button>
+            <button onclick="switchPage('builder')" id="nav-builder">مستشار التجميعات</button>
+            <button onclick="switchPage('about')" id="nav-about">من نحن</button>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- الصفحة الرئيسية -->
+        <div id="home" class="page active">
+            <h1>مرحباً بك في مستقبل قطع الحاسوب</h1>
+            <p>هل سئمت من التجميعات العشوائية والمقلدة؟ هنا في Alpha Build نساعدك على اختيار القطع المثالية المتوافقة مع ميزانيتك بالدينار الجزائري، والقادرة على تشغيل ألعابك المفضلة بأعلى كفاءة.</p>
+            <button class="btn" onclick="switchPage('builder')">ابدأ باختيار تجميعتك الآن</button>
+        </div>
+
+        <!-- صفحة مستشار التجميعات -->
+        <div id="builder" class="page">
+            <h2>1. اختر ألعابك المفضلة (يمكنك اختيار أكثر من لعبة)</h2>
+            <div class="games-grid">
+                <div class="game-card" onclick="toggleGame(this, 'shooters')">
+                    <div class="game-icon">🔫</div>
+                    <h3>ألعاب شوتر (Valorant / CS2)</h3>
+                </div>
+                <div class="game-card" onclick="toggleGame(this, 'aaa')">
+                    <div class="game-icon">🧟</div>
+                    <h3>العاب رعب وقصة (Resident Evil)</h3>
+                </div>
+                <div class="game-card" onclick="toggleGame(this, 'openworld')">
+                    <div class="game-icon">🚗</div>
+                    <h3>عالم مفتوح (GTA V / 6)</h3>
+                </div>
+            </div>
+
+            <h2>2. حدد ميزانيتك التقديرية</h2>
+            <div class="budget-section">
+                <label for="budgetRange">اسحب لتحديد الميزانية بالدينار الجزائري (دج):</label>
+                <input type="range" id="budgetRange" min="50000" max="250000" step="10000" value="50000" oninput="updateBudgetText(this.value)">
+                <div class="budget-value" id="budgetValue">50,000 دج</div>
+            </div>
+
+            <button class="btn" onclick="generateBuild()">توليد التجميعة الذكية تلقائياً</button>
+
+            <!-- كرت عرض النتيجة بعد الحساب -->
+            <div class="result-card" id="resultCard">
+                <h3 style="color: var(--primary-color); margin-bottom: 15px;">التجميعة المقترحة لك:</h3>
+                <div class="component-item"><span class="comp-name">المعالج (CPU):</span> <span class="comp-spec" id="resCPU">-</span></div>
+                <div class="component-item"><span class="comp-name">كرت الشاشة (GPU):</span> <span class="comp-spec" id="resGPU">-</span></div>
+                <div class="component-item"><span class="comp-name">الذاكرة العشوائية (RAM):</span> <span class="comp-spec" id="resRAM">-</span></div>
+                <div class="component-item"><span class="comp-name">اللوحة الأم (Motherboard):</span> <span class="comp-spec" id="resMB">-</span></div>
+                <div class="component-item"><span class="comp-name">مزود الطاقة (Power Supply):</span> <span class="comp-spec" id="resPSU">-</span></div>
+                
+                <div class="performance-tag" id="resPerf">الأداء المتوقع: -</div>
+            </div>
+        </div>
+
+        <!-- صفحة من نحن -->
+        <div id="about" class="page">
+            <h2>حول مشروع Alpha Build</h2>
+            <p>هذا الموقع ليس مجرد محرك بحث تقليدي، بل هو منصة ذكية مبنية لتوجيه الجيمرز والمطورين في الجزائر نحو القطع التي تعطيهم أفضل قيمة مقابل السعر، تمهيداً لأكبر سلسلة محلات لبيع قطع الكمبيوتر مستقبلاً.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ميكانيكية التنقل بين الصفحات
+        function switchPage(pageId) {
+            // إخفاء كل الصفحات
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // نزع التنشيط من أزرار التنقل
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // إظهار الصفحة المطلوبة وتنشيط زرها
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('nav-' + pageId).classList.add('active');
+        }
+
+        // اختيار وإلغاء اختيار الألعاب
+        let selectedGames = [];
+        function toggleGame(card, gameType) {
+            card.classList.toggle('selected');
+            if(card.classList.contains('selected')) {
+                selectedGames.push(gameType);
+            } else {
+                selectedGames = selectedGames.filter(g => g !== gameType);
+            }
+        }
+
+        // تحديث نص الميزانية مباشرة عند سحب الشريط
+        function updateBudgetText(value) {
+            document.getElementById('budgetValue').innerText = parseInt(value).toLocaleString() + " دج";
+        }
+
+        // منطق اقتراح التجميعة تلقائياً بناءً على الميزانية والألعاب
+        function generateBuild() {
+            const budget = document.getElementById('budgetRange').value;
+            const resultCard = document.getElementById('resultCard');
+            
+            let cpu, gpu, ram, mb, psu, perf;
+
+            // بناء المنطق الذكي وفق الميزانيات المتوفرة في السوق
+            if (budget < 90000) {
+                // تجميعة اقتصادية جداً (معالج مدمج بكارت شاشة)
+                cpu = "AMD Ryzen 5 5600G (مع كرت مدمج)";
+                gpu = "Radeon Graphics (مدمج ممتاز للألعاب الخفيفة)";
+                ram = "16GB DDR4 (2x8GB) 3200MHz";
+                mb = "Gigabyte A520M";
+                psu = "450W Economical PSU";
+                perf = "تشغيل ألعاب الشوتر (Valorant) بسلاسة تامة، وألعاب القصة على إعدادات منخفضة.";
+            } 
+            else if (budget >= 90000 && budget < 160000) {
+                // تجميعة متوسطة قوية
+                cpu = "Intel Core i5-12400F";
+                gpu = "NVIDIA GTX 1660 Super أو RTX 3050";
+                ram = "16GB DDR4 3200MHz";
+                mb = "ASUS Prime H610M";
+                psu = "550W 80+ Bronze";
+                perf = "أداء ممتاز جداً 60+ FPS في ألعاب الرعب والقصة الحديثة بدقة 1080p.";
+            } 
+            else {
+                // تجميعة احترافية قوية جداً لقادم الألعاب
+                cpu = "AMD Ryzen 5 7600X أو i5-13400F";
+                gpu = "NVIDIA RTX 4060 Ti أو RTX 4070";
+                ram = "32GB DDR5 5200MHz";
+                mb = "MSI B650M Gaming";
+                psu = "650W 80+ Gold";
+                perf = "تشغيل أقوى ألعاب الجيل القادم (Resident Evil 9 / GTA 6) بإعدادات عالية وتقنية تتبع الأشعة!";
+            }
+
+            // إذا اختار المستخدم ألعاب ثقيلة وميزانيته ضعيفة، نعطيه تنبيه ذكي
+            if(selectedGames.includes('aaa') && budget < 90000) {
+                perf += " ⚠️ نصيحة: ألعاب القصة الثقيلة قد تتطلب منك مستقبلاً إضافة كرت شاشة خارجي.";
+            }
+
+            // عرض البيانات في كرت النتيجة
+            document.getElementById('resCPU').innerText = cpu;
+            document.getElementById('resGPU').innerText = gpu;
+            document.getElementById('resRAM').innerText = ram;
+            document.getElementById('resMB').innerText = mb;
+            document.getElementById('resPSU').innerText = psu;
+            document.getElementById('resPerf').innerText = "الأداء المتوقع: " + perf;
+
+            // إظهار الكرت بتأثير بصري
+            resultCard.style.display = "block";
+        }
+    </script>
+</body>
+</html>
